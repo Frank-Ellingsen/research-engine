@@ -1,0 +1,25 @@
+{
+  "schema": 1,
+  "name": "Research Engine",
+  "slug": "research-engine",
+  "type": "generell",
+  "surface": "code",
+  "goal": "Kildebelagte researchrapporter for Frank med én kommando, innenfor Claude Pro, gratisnivået til Gemini og lokal Ollama.",
+  "done_criteria": [
+    "python -m research \"tema\" lager én Markdown-rapport der alle kildenumre finnes i kildelisten",
+    "En kjøring med Tavily bruker høyst ett Claude-kall, og stopper før det hvis en vinkel mangler kilder",
+    "Samme søk to ganger bruker mellomlageret og ikke Tavily",
+    "Rapporten er kontrollert mot kildene på tre ulike temaer"
+  ],
+  "phase": "init",
+  "next_step": "Kjør python -m research --sjekk, og deretter første rapport",
+  "created": "2026-12-21",
+  "updated": "2026-12-21",
+  "gates": {},
+  "history": [
+    {
+      "date": "2026-12-21",
+      "event": "Registrert i fase init"
+    }
+  ]
+}

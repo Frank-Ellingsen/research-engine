@@ -1,0 +1,44 @@
+# Innstillinger. API-nøkler hører ikke hjemme her: de leses fra miljøvariabler.
+
+[rapport]
+sprak = "norsk"
+rammer = "Én bruker på Windows 11 med 16 GB RAM, uten eget skjermkort. Python, SQLite, DuckDB og Power BI. Lokale løsninger foretrekkes foran skytjenester."
+
+[sok]
+leverandor = "auto"        # auto = Tavily når TAVILY_API_KEY finnes, ellers Claude Code sitt websøk (bruker av Pro-kvoten)
+sporsmal_per_vinkel = 5    # 3 vinkler x 5 spørsmål = 15 Tavily-kreditter per rapport
+treff_per_sporsmal = 5
+mellomlager_dager = 7
+
+[utvalg]
+kilder_per_vinkel = 8      # så mange går videre til Claude
+min_kilder = 3             # færre enn dette stopper kjøringen før Claude brukes
+min_nettsteder = 2
+maks_tegn = 1200           # per kildeutdrag
+nesten_like = 0.95         # likhet over dette regnes som samme innhold
+
+[claude]
+modell = "sonnet"
+timeout = 900
+
+[gemini]                   # bare planlegging og kontroll, aldri Google-søk: vilkårene forbyr mellomlagring og analyse av treffene
+modell = "gemini-3.5-flash-lite"
+timeout = 120
+
+[ollama]
+url = "http://[::1]:11434" # to Ollama-servere lytter på porten, og bare denne har embeddingmodellen
+modell = "nomic-embed-text"
+timeout = 300
+
+# Spørsmålene her brukes når Gemini ikke kan lage egne.
+[vinkler.teknisk]
+navn = "Teknisk gjennomførbarhet"
+sporsmal = ["{tema} architecture how it works", "{tema} requirements dependencies", "{tema} limitations performance", "{tema} documentation getting started", "{tema} known issues"]
+
+[vinkler.alternativer]
+navn = "Alternativer og kostnader"
+sporsmal = ["{tema} alternatives comparison", "{tema} pricing cost", "{tema} open source alternatives", "{tema} review experience", "{tema} benchmark"]
+
+[vinkler.sikkerhet]
+navn = "Sikkerhet og etterlevelse"
+sporsmal = ["{tema} security risks vulnerabilities", "{tema} GDPR privacy", "{tema} data handling terms", "{tema} security best practices", "{tema} compliance Europe"]

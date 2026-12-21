@@ -1,0 +1,30 @@
+# Brief: Research Engine
+
+## Mål
+Kildebelagte researchrapporter for Frank med én kommando, innenfor Claude Pro, gratisnivået til Gemini og lokal Ollama.
+
+## Ferdig når
+- [ ] python -m research "tema" lager én Markdown-rapport der alle kildenumre finnes i kildelisten
+- [ ] En kjøring med Tavily bruker høyst ett Claude-kall, og stopper før det hvis en vinkel mangler kilder
+- [ ] Samme søk to ganger bruker mellomlageret og ikke Tavily
+- [ ] Rapporten er kontrollert mot kildene på tre ulike temaer
+
+## Input
+- Gemini API uten Google-søk (GEMINI_API_KEY) og Tavily (TAVILY_API_KEY), begge som miljøvariabler
+- Ollama med nomic-embed-text
+- Claude Code innlogget med Pro
+- Valgfri mappe med egne .md- og .txt-filer
+
+## Ikke en del av prosjektet
+- Betalte API-kall
+- PowerPoint, Excel og MCP-koblinger i versjon 1
+- Data fra arbeidsgiver
+
+## Krever godkjenning
+- Sende utdrag fra lokale filer til Claude
+
+## Dataklassifisering
+Temaet og spørsmålene sendes til Gemini og Tavily, som kan bruke dem til å forbedre tjenestene sine. Bruk bare offentlige temaer.
+
+## Første steg
+Kjør python -m research --sjekk, og deretter første rapport

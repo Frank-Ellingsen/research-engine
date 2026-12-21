@@ -1,0 +1,32 @@
+# Hemmeligheter
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+secrets/
+
+# Python
+__pycache__/
+.venv/
+.ipynb_checkpoints/
+.pytest_cache/
+
+# Data og databaser
+data/
+*.db
+*.sqlite
+*.duckdb
+*.duckdb.wal
+*.parquet
+
+# Power BI, lokalt
+**/.pbi/localSettings.json
+**/.pbi/cache.abf
+
+# Claude Code, lokalt
+CLAUDE.local.md
+.claude/settings.local.json
+
+# Rapporter kan inneholde utdrag fra egne filer
+rapporter/
