@@ -30,3 +30,17 @@ CLAUDE.local.md
 
 # Rapporter kan inneholde utdrag fra egne filer
 rapporter/
+
+# Baseline: secrets, databases, vector stores, media, environments, OS/Office files
+*.pfx
+credentials*.json
+secrets.toml
+venv/
+*.pyc
+*.sqlite3
+chroma*/
+*.mp4
+*.mov
+~$*
+Thumbs.db
+desktop.ini
