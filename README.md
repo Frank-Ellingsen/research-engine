@@ -1,5 +1,7 @@
 # Research Engine
 
+Portefølje: https://frank-ellingsen.github.io/datafrank.github.io/
+
 Lager en kildebelagt rapport fra ett tema: `python -m research "DuckDB mot SQLite for lokal analyse"`.
 
 | Steg | Tjeneste |
