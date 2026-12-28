@@ -50,7 +50,7 @@ def test_lokalt_svar_stromer_og_logges(monkeypatch):
     monkeypatch.setattr(requests, "post", lambda url, **kw: sendt.update(url=url, **kw) or Svar())
     lager = Lager(":memory:")
     k = {"ollama": {"url": "http://x", "chatmodell": "m", "timeout": 5}}
-    assert "".join(chat.svar_lokalt(k, lager, "s", "t")) == "Ja [1]."
+    assert "".join(chat.svar(k, lager, "Lokal", "s", "t")) == "Ja [1]."
     assert sendt["url"] == "http://x/api/chat" and sendt["json"]["think"] is False
     assert lager.con.execute("SELECT tjeneste, formaal, tokens_ut FROM kall").fetchall() == [("ollama", "chat", 3)]
 
@@ -61,3 +61,40 @@ def test_ollama_nede_gir_forstaaelig_feil(monkeypatch):
     monkeypatch.setattr(requests, "post", post)
     with pytest.raises(tjenester.Tjenestefeil, match="Ollama"):
         list(tjenester.ollama_chat({"url": "http://x", "chatmodell": "m", "timeout": 5}, "s", "t", {}))
+
+
+class Strom:
+    def __init__(self, status, *deler):
+        self.status_code, self.deler, self.text = status, deler, "opptatt"
+    def __enter__(self): return self
+    def __exit__(self, *a): return False
+    def iter_lines(self):
+        return (("data: " + json.dumps({"candidates": [{"content": {"parts": [{"text": d}]}}]})).encode() for d in self.deler)
+
+
+GEMINI = {"gemini": {"chatmodeller": ["a", "b"], "chat_timeout": 5}}
+
+
+def test_gemini_stromer_og_bruker_reserven_naar_den_forste_er_opptatt(monkeypatch):
+    adresser, svar = [], [Strom(503), Strom(200, "Ja ", "[1].")]
+    monkeypatch.setenv("GEMINI_API_KEY", "hemmelig")
+    monkeypatch.setattr(requests, "post", lambda url, **kw: adresser.append(url) or svar.pop(0))
+    assert "".join(chat.svar(GEMINI, Lager(":memory:"), "Gemini", "s", "t")) == "Ja [1]."
+    assert "/a:stream" in adresser[0] and "/b:stream" in adresser[1] and not any("hemmelig" in a for a in adresser)
+
+
+def test_gemini_feil_viser_aldri_nokkelen(monkeypatch):
+    def post(*a, **kw):
+        raise requests.ConnectionError(str(kw["headers"]))
+    monkeypatch.setenv("GEMINI_API_KEY", "hemmelig")
+    monkeypatch.setattr(requests, "post", post)
+    with pytest.raises(tjenester.Tjenestefeil) as e:
+        list(chat.svar(GEMINI, Lager(":memory:"), "Gemini", "s", "t"))
+    assert "hemmelig" not in str(e.value)
+
+
+def test_claude_i_chatten_bruker_den_raske_modellen(monkeypatch):
+    brukt = []
+    monkeypatch.setattr(tjenester, "claude", lambda konfig, *a, **kw: brukt.append(konfig["modell"]) or "Ja")
+    k = {"claude": {"modell": "sonnet", "chatmodell": "haiku", "timeout": 5}}
+    assert list(chat.svar(k, Lager(":memory:"), "Claude", "s", "t")) == ["Ja"] and brukt == ["haiku"]

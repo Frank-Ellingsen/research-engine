@@ -33,17 +33,19 @@ def tekst(at):
 def test_lokalt_svar_med_kilder(app, monkeypatch):
     monkeypatch.setattr(tjenester, "ollama_chat", lambda *a: iter(["Avdrag ", "[1]."]))
     at = app.run()
+    at.segmented_control(key="modell").set_value("Lokal").run()
     at.chat_input[0].set_value("Hva med avdrag?").run()
     assert not at.exception and "Avdrag [1]." in tekst(at)
     assert any("lov.md" in t.value for t in at.text)
     assert any("kan blande sammen" in c.value for c in at.caption)
 
 
-def test_claude_faar_ingenting_for_brukeren_sier_ja(app, monkeypatch):
+@pytest.mark.parametrize("hvem, funksjon", [("Gemini", "gemini_chat"), ("Claude", "claude")])
+def test_skyen_faar_ingenting_for_brukeren_sier_ja(app, monkeypatch, hvem, funksjon):
     sendt = []
-    monkeypatch.setattr(tjenester, "claude", lambda k, system, t, m, websok=False: sendt.append(t) or "Svar [1].")
+    monkeypatch.setattr(tjenester, funksjon, lambda k, system, t, m, **kw: sendt.append(t) or ["Svar [1]."][0 if hvem == "Claude" else slice(None)])
     at = app.run()
-    at.segmented_control(key="modell").set_value("Claude").run()
+    at.segmented_control(key="modell").set_value(hvem).run()
     at.chat_input[0].set_value("Hva med avdrag?").run()
     assert sendt == [] and "HEMMELIG" in at.text_area[0].value
     at.button(key="avbryt").click().run()
@@ -52,6 +54,23 @@ def test_claude_faar_ingenting_for_brukeren_sier_ja(app, monkeypatch):
     vist = at.text_area[0].value
     at.button(key="send").click().run()
     assert sendt == [vist] and "Svar [1]." in tekst(at) and not at.exception
+    at.chat_input[0].set_value("Hva med avdrag igjen?").run()
+    assert len(sendt) == 1 and at.text_area  # uten avkryssing spør appen hver gang
+
+
+def test_ja_for_okten_gjelder_bare_den_tjenesten(app, monkeypatch):
+    sendt = []
+    monkeypatch.setattr(tjenester, "gemini_chat", lambda k, system, t, m: sendt.append(t) or iter(["Svar [1]."]))
+    at = app.run()
+    assert at.segmented_control(key="modell").value == "Gemini"
+    at.chat_input[0].set_value("Hva med avdrag?").run()
+    at.checkbox(key="husk").check().run()
+    at.button(key="send").click().run()
+    at.chat_input[0].set_value("Hva med avdrag igjen?").run()
+    assert len(sendt) == 2 and not at.text_area
+    at.segmented_control(key="modell").set_value("Claude").run()
+    at.chat_input[0].set_value("Hva med avdrag da?").run()
+    assert at.text_area and len(sendt) == 2
 
 
 def test_feil_fra_modellen_vises(app, monkeypatch):
@@ -60,6 +79,7 @@ def test_feil_fra_modellen_vises(app, monkeypatch):
         yield
     monkeypatch.setattr(tjenester, "ollama_chat", nede)
     at = app.run()
+    at.segmented_control(key="modell").set_value("Lokal").run()
     at.chat_input[0].set_value("avdrag").run()
     assert not at.exception and "fikk ikke kontakt" in tekst(at)
 

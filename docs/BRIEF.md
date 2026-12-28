@@ -23,7 +23,7 @@ Kildebelagte researchrapporter for Frank med én kommando, innenfor Claude Pro, 
 - Data fra arbeidsgiver
 
 ## Krever godkjenning
-- Sende utdrag fra lokale filer til Claude
+- Sende utdrag fra lokale filer til Claude, eller til Gemini i chatten
 
 ## Dataklassifisering
 Temaet og spørsmålene sendes til Gemini og Tavily, som kan bruke dem til å forbedre tjenestene sine. Bruk bare offentlige temaer.

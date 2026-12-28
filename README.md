@@ -31,7 +31,7 @@ python -m streamlit run streamlit_app.py
 
 | Side | Hva den gjør |
 |---|---|
-| Chat | Svarer på spørsmål ut fra dokumentene i `local knowledge base`, med fil og side. Lokal modell som standard. Claude får utdragene bare når du har sett dem og sagt ja |
+| Chat | Svarer på spørsmål ut fra dokumentene i `local knowledge base`, med fil og side. Gemini er standard og raskest, Claude er alternativet, og lokal modell er privat, men treg. Gemini og Claude får utdragene bare når du har sett dem og sagt ja, og du kan si ja for resten av økten |
 | Research | Lager en rapport. **Lagre i kunnskapsbasen** legger den i `local knowledge base\research` og oppdaterer indeksen |
 | Kunnskapsbase | Oppdaterer indeksen, og viser filer uten lesbar tekst |
 
@@ -61,6 +61,6 @@ python -m research --oppdater                    # oppdater kunnskapsbasen uten 
 python -m research --forbruk                    # kall og tokens per måned
 ```
 
-Tema og søk sendes til Gemini og Tavily, og Tavily kan bruke dem til å trene modeller. **Bruk bare offentlige temaer.** Egne filer behandles av Ollama. Utdrag sendes til Claude bare når du svarer ja, og aldri til Gemini eller Tavily.
+Tema og søk sendes til Gemini og Tavily, og Tavily kan bruke dem til å trene modeller. **Bruk bare offentlige temaer.** Egne filer behandles av Ollama. Utdrag sendes til Claude bare når du svarer ja, og aldri til Tavily. Chatten i appen kan også sende utdrag til Gemini, etter ditt ja.
 
 Vinkler, grenser og modeller står i `config.toml`. Omfang står i [docs/BRIEF.md](docs/BRIEF.md), og valg i [docs/DECISIONS.md](docs/DECISIONS.md).

@@ -2,6 +2,11 @@
 
 Nyeste øverst. Én oppføring per valg som er dyrt å gjøre om.
 
+## 2026-12-28: Chatten bruker Gemini som standard, og utdrag kan sendes dit
+- Valg: Gemini, Claude (haiku) eller lokal modell. Endrer regelen om at lokale utdrag aldri går til Gemini, men bare for chatten og bare etter godkjenning
+- Begrunnelse: Chatten skal være rask. Den lokale modellen brukte over 90 sekunder og svarte feil i første prøve
+- Følge: Google kan bruke innhold på gratisnivået til å forbedre tjenestene sine. Bruk Claude eller lokal modell for dokumenter der det ikke er greit
+
 ## 2026-12-28: Kunnskapsbasen ligger i SQLite, ikke i en vektordatabase
 - Valg: Vektorer og FTS5 i `data/kunnskap.db`. De to rangeringene slås sammen
 - Begrunnelse: NumPy går gjennom noen titusen vektorer på under et sekund. Nøkkelordsøk trengs uansett for paragrafnumre, og Chroma er en tung avhengighet

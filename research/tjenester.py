@@ -98,6 +98,44 @@ def ollama_chat(konfig: dict, system: str, ledetekst: str, maalt: dict) -> Itera
         raise Tjenestefeil(f"Ollama: fikk ikke kontakt ({type(e).__name__})") from e
 
 
+def gemini_chat(konfig: dict, system: str, ledetekst: str, maalt: dict) -> Iterator[str]:
+    """Strømmer et svar fra Gemini, uten Google-søk. Prøver neste modell når en er opptatt og ikke har begynt å svare."""
+    nokkel = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+    if not nokkel:
+        raise Tjenestefeil("Gemini: GEMINI_API_KEY er ikke satt")
+    feil = ""
+    for modell in konfig["chatmodeller"]:
+        startet = False
+        try:
+            with requests.post(GEMINI.format(modell).replace(":generateContent", ":streamGenerateContent?alt=sse"), stream=True,
+                               timeout=konfig["chat_timeout"], headers={"x-goog-api-key": nokkel},
+                               json={"systemInstruction": {"parts": [{"text": system}]}, "contents": [{"role": "user", "parts": [{"text": ledetekst}]}],
+                                     "generationConfig": {"temperature": 0.1, "maxOutputTokens": 4000}}) as r:
+                if r.status_code != 200:
+                    feil = {429: "for mange kall, prøv senere", 503: "opptatt"}.get(r.status_code, f"feil {r.status_code}")
+                    continue
+                for linje in r.iter_lines():
+                    if not linje.startswith(b"data:"):
+                        continue
+                    del_ = json.loads(linje[5:])
+                    bruk = del_.get("usageMetadata", {})
+                    maalt.update(tokens_inn=bruk.get("promptTokenCount"), tokens_ut=bruk.get("candidatesTokenCount"))
+                    for kandidat in del_.get("candidates", []):
+                        for bit in kandidat.get("content", {}).get("parts", []):
+                            if bit.get("text") and not bit.get("thought"):
+                                startet = True
+                                yield bit["text"]
+        except requests.RequestException as e:
+            feil = f"fikk ikke kontakt ({type(e).__name__})"  # aldri hele feilen: den kan vise headere
+            if startet:
+                raise Tjenestefeil(f"Gemini: svaret ble avbrutt, {feil}") from None
+            continue
+        if startet:
+            return
+        feil = "tomt svar"
+    raise Tjenestefeil(f"Gemini: {feil}. Prøv igjen, eller velg Claude")
+
+
 def claude(konfig: dict, system: str, ledetekst: str, maalt: dict, websok: bool = False) -> str:
     """Ett kall til Claude Code med abonnementet. Uten verktøy, bortsett fra websøk når det er bedt om."""
     program = shutil.which("claude")

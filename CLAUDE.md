@@ -22,11 +22,11 @@ Kildebelagte researchrapporter for Frank med én kommando, innenfor Claude Pro, 
 - Commit små, avgrensede endringer med `feat:`, `fix:`, `docs:` eller `refactor:`.
 
 ## Krever godkjenning
-- Sende utdrag fra lokale filer til Claude
+- Sende utdrag fra lokale filer til Claude, eller til Gemini i chatten. Appen spør, og brukeren kan si ja for resten av økten
 
 ## Data
 - `local knowledge base/` og `data/` skal aldri i Git.
 - Temaet og spørsmålene sendes til Gemini og Tavily, som kan bruke dem til å forbedre tjenestene sine. Bruk bare offentlige temaer.
 - Nøkler leses fra miljøvariabler. Skriv dem aldri ut, og aldri i kode, logger eller Git.
-- Utdrag fra lokale filer går aldri til Gemini eller Tavily.
+- Utdrag fra lokale filer går aldri til Tavily, og til Gemini bare fra chatten etter godkjenning. Rapporter med `--filer` bruker fortsatt ikke Gemini på utdragene.
 - Bruk aldri Google-søk gjennom Gemini her: vilkårene forbyr mellomlagring og analyse av treffene.

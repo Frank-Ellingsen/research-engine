@@ -154,6 +154,8 @@ class Kunnskap:
         return [r[0] for r in self.con.execute("SELECT rowid FROM ord WHERE ord MATCH ? ORDER BY rank LIMIT 40", (uttrykk,))]
 
     def _vektorer(self, sporsmal: str) -> list[int]:
+        if self.kjorer():  # Ollama er opptatt med indeksen, og spørsmålet ville havnet bak i køen
+            return []
         rader = self.con.execute("SELECT id, vektor FROM bit WHERE vektor IS NOT NULL").fetchall()
         if not rader:
             return []

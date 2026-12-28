@@ -95,6 +95,14 @@ def test_tomt_sporsmal_og_tom_indeks_gir_ingen_treff(kb):
     assert kb.sok("  ", 3) == []
 
 
+def test_soket_venter_ikke_paa_ollama_mens_indeksen_bygges(kb, embedding):
+    kb.oppdater()
+    embedding.clear()
+    with kb.laas():
+        assert kb.sok("avdrag", 1)[0].fil == "loven.md"
+    assert embedding == []
+
+
 def test_like_biter_gir_ett_treff(kb):
     (kb.mappe / "loven (1).md").write_bytes((kb.mappe / "loven.md").read_bytes())
     kb.oppdater()

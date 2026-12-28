@@ -1,4 +1,4 @@
-"""Svar på spørsmål ut fra treff i kunnskapsbasen. Lokalt med Ollama, eller med Claude når brukeren har godkjent utdragene."""
+"""Svar på spørsmål ut fra treff i kunnskapsbasen. Med Gemini eller Claude når brukeren har godkjent det, eller lokalt med Ollama."""
 from __future__ import annotations
 
 from collections.abc import Iterator
@@ -8,6 +8,7 @@ from .kunnskap import Treff
 from .lager import Lager
 from .motor import referanser
 
+GEMINI, CLAUDE, LOKAL = "Gemini", "Claude", "Lokal"
 IKKE_FUNNET = "Dokumentene dekker ikke dette."
 Historikk = list[tuple[str, str]]  # (rolle, tekst), rolle er user eller assistant
 
@@ -32,15 +33,15 @@ def ledetekst(sporsmal: str, treff: list[Treff], historikk: Historikk) -> tuple[
     return system, f"KILDER\n\n{kilder}\n\n" + (f"TIDLIGERE I SAMTALEN\n{tidligere}\n" if tidligere else "") + f"SPØRSMÅL\n{sporsmal}"
 
 
-def svar_lokalt(k: dict, lager: Lager, system: str, tekst: str) -> Iterator[str]:
-    with lager.kall("ollama", "chat") as m:
-        yield from tjenester.ollama_chat(k["ollama"], system, tekst, m)
-
-
-def svar_claude(k: dict, lager: Lager, system: str, tekst: str) -> str:
-    """Kalles bare etter at brukeren har sett teksten og sagt ja."""
-    with lager.kall("claude", "chat") as m:
-        return tjenester.claude(k["claude"], system, tekst, m).strip()
+def svar(k: dict, lager: Lager, hvem: str, system: str, tekst: str) -> Iterator[str]:
+    """Strømmer svaret. Gemini og Claude kalles bare når brukeren har godkjent at utdragene sendes dit."""
+    with lager.kall("ollama" if hvem == LOKAL else hvem.lower(), "chat") as m:
+        if hvem == LOKAL:
+            yield from tjenester.ollama_chat(k["ollama"], system, tekst, m)
+        elif hvem == GEMINI:
+            yield from tjenester.gemini_chat(k["gemini"], system, tekst, m)
+        else:
+            yield tjenester.claude({**k["claude"], "modell": k["claude"]["chatmodell"]}, system, tekst, m).strip()
 
 
 def merknader(svar: str, treff: list[Treff]) -> list[str]:
