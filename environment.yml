@@ -7,5 +7,6 @@ dependencies:
   - pytest
   - numpy
   - pypdf
+  - cryptography  # krypterte PDF-er
   - python-docx
   - streamlit>=1.57
