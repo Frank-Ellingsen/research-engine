@@ -5,3 +5,7 @@ dependencies:
   - python=3.12
   - requests
   - pytest
+  - numpy
+  - pypdf
+  - python-docx
+  - streamlit>=1.57

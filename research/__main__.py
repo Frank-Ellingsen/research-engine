@@ -10,6 +10,7 @@ from pathlib import Path
 
 import requests
 
+from .kunnskap import Kunnskap
 from .lager import Lager
 from .motor import Stopp, kjor
 from .tjenester import API_NOKLER, Tjenestefeil
@@ -40,6 +41,7 @@ def sjekk(k: dict) -> bool:
     try:
         modeller = [m["name"] for m in requests.get(f"{k['ollama']['url']}/api/tags", timeout=5).json()["models"]]
         linje(any(m.split(":")[0] == k["ollama"]["modell"].split(":")[0] for m in modeller), f"Ollama med {k['ollama']['modell']}")
+        linje(k["ollama"]["chatmodell"] in modeller, f"Ollama med {k['ollama']['chatmodell']} (lokale svar i chatten)")
     except (requests.RequestException, KeyError, ValueError):
         linje(False, f"Ollama på {k['ollama']['url']} (uten den: enklere utvalg av kilder)")
     if any(os.environ.get(n) for n in API_NOKLER):
@@ -63,15 +65,20 @@ def main() -> int:
     p = argparse.ArgumentParser(prog="python -m research", description="Lager en kildebelagt rapport. Bruk bare offentlige temaer.")
     p.add_argument("tema", nargs="?")
     p.add_argument("--sok", choices=["auto", "tavily", "claude"], help="overstyrer config.toml")
-    p.add_argument("--filer", type=Path, help="mappe med egne .md- og .txt-filer")
+    p.add_argument("--filer", type=Path, help="mappe med egne PDF-, DOCX-, MD- og TXT-filer")
     p.add_argument("--sjekk", action="store_true", help="vis hva som er satt opp")
     p.add_argument("--forbruk", action="store_true", help="vis kall per måned")
+    p.add_argument("--oppdater", action="store_true", help="oppdater indeksen over kunnskapsbasen")
     a = p.parse_args()
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(message)s", datefmt="%H:%M:%S")
     try:
         k = tomllib.loads((ROT / "config.toml").read_text(encoding="utf-8"))
         if a.sjekk:
             return 0 if sjekk(k) else 1
+        if a.oppdater:
+            kb = Kunnskap(ROT / "data" / "kunnskap.db", ROT / k["kunnskap"]["mappe"], k)
+            print(", ".join(f"{navn}: {n}" for navn, n in kb.oppdater().items()))
+            return 0
         lager = Lager(ROT / "data" / "research.db")
         if a.forbruk:
             print("Måned    Tjeneste  Kall  Feil  Tokens inn  Tokens ut  USD etter API-pris (ikke fakturert)")

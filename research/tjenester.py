@@ -7,6 +7,7 @@ import re
 import shutil
 import subprocess
 import tempfile
+from collections.abc import Iterator
 from pathlib import Path
 
 import requests
@@ -75,6 +76,26 @@ def ollama(konfig: dict, tekster: list[str]) -> list[list[float]]:
     if len(ut) != len(tekster):
         raise Tjenestefeil("Ollama: uventet antall vektorer")
     return ut
+
+
+def ollama_chat(konfig: dict, system: str, ledetekst: str, maalt: dict) -> Iterator[str]:
+    """Strømmer svaret fra den lokale chatmodellen."""
+    try:
+        with requests.post(f"{konfig['url']}/api/chat", timeout=konfig["timeout"], stream=True,
+                           json={"model": konfig["chatmodell"], "think": False, "options": {"num_ctx": 8192, "num_predict": 600, "temperature": 0.1},
+                                 "messages": [{"role": "system", "content": system}, {"role": "user", "content": ledetekst}]}) as r:
+            if r.status_code != 200:
+                raise Tjenestefeil(f"Ollama: feil {r.status_code}, {r.text[:200]}")
+            for linje in r.iter_lines():
+                del_ = json.loads(linje) if linje else {}
+                if del_.get("error"):
+                    raise Tjenestefeil(f"Ollama: {del_['error']}")
+                if tekst := del_.get("message", {}).get("content"):
+                    yield tekst
+                if del_.get("done"):
+                    maalt.update(tokens_inn=del_.get("prompt_eval_count"), tokens_ut=del_.get("eval_count"))
+    except requests.RequestException as e:
+        raise Tjenestefeil(f"Ollama: fikk ikke kontakt ({type(e).__name__})") from e
 
 
 def claude(konfig: dict, system: str, ledetekst: str, maalt: dict, websok: bool = False) -> str:
