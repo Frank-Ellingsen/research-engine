@@ -24,6 +24,21 @@ python -m research --sjekk
 
 Claude Code må være installert og logget inn med Pro. Programmet fjerner `ANTHROPIC_API_KEY` fra kallet, så det ikke blir fakturert på API-et.
 
+## Appen
+```powershell
+python -m streamlit run streamlit_app.py
+```
+
+| Side | Hva den gjør |
+|---|---|
+| Chat | Svarer på spørsmål ut fra dokumentene i `local knowledge base`, med fil og side. Lokal modell som standard. Claude får utdragene bare når du har sett dem og sagt ja |
+| Research | Lager en rapport. **Lagre i kunnskapsbasen** legger den i `local knowledge base\research` og oppdaterer indeksen |
+| Kunnskapsbase | Oppdaterer indeksen, og viser filer uten lesbar tekst |
+
+Indeksen ligger i `data\kunnskap.db` og bygges fra filene. Første gang tar flere timer på CPU, men nøkkelordsøk virker så snart en fil er lest. En avbrutt oppdatering fortsetter der den slapp. Skannede PDF-er må gjennom OCR først.
+
+Mappen `local knowledge base` er holdt utenfor Git. Den kan inneholde dokumenter som ikke kan publiseres.
+
 ## Nøkler
 De leses fra miljøvariabler i Windows. `.env` brukes ikke.
 
@@ -41,7 +56,8 @@ Sett en nøkkel slik, og åpne et nytt terminalvindu etterpå:
 ```powershell
 python -m research "tema"                       # rapporten havner i rapporter\
 python -m research "tema" --sok claude          # søk uten Tavily
-python -m research "tema" --filer C:\sti\notater  # ta med egne .md- og .txt-filer
+python -m research "tema" --filer C:\sti\notater  # ta med egne PDF-, DOCX-, MD- og TXT-filer
+python -m research --oppdater                    # oppdater kunnskapsbasen uten appen
 python -m research --forbruk                    # kall og tokens per måned
 ```
 

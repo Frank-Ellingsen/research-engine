@@ -145,11 +145,12 @@ class Kunnskap:
 
     # ------------------------------------------------------------ søk
     def _nokkelord(self, sporsmal: str) -> list[int]:
-        ord_ = [o for o in re.findall(r"\w+", sporsmal.lower()) if o not in STOPPORD]
+        # 14-18 og 5-3 holdes samlet. FTS5 leser "14-18" i anførselstegn som to tall rett etter hverandre
+        ord_ = [o for o in re.findall(r"\d+(?:-\d+)+|\w+", sporsmal.lower()) if o not in STOPPORD]
         if not ord_:
             return []
         # Prefiks på lengre ord tar med bøyninger: avdrag treffer avdraget
-        uttrykk = " OR ".join(f'"{o}"*' if len(o) > 3 and not o.isdigit() else f'"{o}"' for o in ord_)
+        uttrykk = " OR ".join(f'"{o}"*' if len(o) > 3 and not o[0].isdigit() else f'"{o}"' for o in ord_)
         return [r[0] for r in self.con.execute("SELECT rowid FROM ord WHERE ord MATCH ? ORDER BY rank LIMIT 40", (uttrykk,))]
 
     def _vektorer(self, sporsmal: str) -> list[int]:

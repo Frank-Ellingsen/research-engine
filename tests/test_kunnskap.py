@@ -138,3 +138,10 @@ def test_fil_lagt_til_underveis_blir_med(kb, monkeypatch):
 
     monkeypatch.setattr(tjenester, "ollama", ollama)
     assert kb.oppdater()["nye"] == 3
+
+
+def test_paragrafnummer_soker_paa_hele_nummeret(kb):
+    (kb.mappe / "annen.md").write_text("§ 14-1 og § 3-18 handler om 14, 5 og 18.", encoding="utf-8")
+    kb.oppdater()
+    filer = [kb.con.execute("SELECT f.sti FROM bit b JOIN fil f ON f.id = b.fil WHERE b.id = ?", (n,)).fetchone()[0] for n in kb._nokkelord("§ 14-18")]
+    assert filer == ["loven.md"]

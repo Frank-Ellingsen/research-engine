@@ -2,6 +2,16 @@
 
 Nyeste øverst. Én oppføring per valg som er dyrt å gjøre om.
 
+## 2026-12-28: Kunnskapsbasen ligger i SQLite, ikke i en vektordatabase
+- Valg: Vektorer og FTS5 i `data/kunnskap.db`. De to rangeringene slås sammen
+- Begrunnelse: NumPy går gjennom noen titusen vektorer på under et sekund. Nøkkelordsøk trengs uansett for paragrafnumre, og Chroma er en tung avhengighet
+- Følge: Bytte av embeddingmodell eller `maks_tegn` krever ny indeks, og det tar timer
+
+## 2026-12-28: qwen3:1.7b svarer lokalt, ikke qwen3:4b
+- Valg: `chatmodell` i config.toml
+- Begrunnelse: Målt på denne maskinen. qwen3:4b skriver resonnementet sitt selv om det er slått av, med rundt 5 tokens i sekundet. qwen3:1.7b svarer direkte med rundt 10
+- Svakhet: I første prøve oppga den vilkårene for å meldes ut av ROBEK som vilkår for å meldes inn. Appen viser derfor utdragene først og et forbehold ved lokale svar. Bruk Claude når svaret skal tolke regler
+
 ## 2026-12-21: Tavily til søk, ikke Gemini med Google-søk
 - Valg: Tavily søker. Claude Code sitt websøk er reserven. Gemini brukes uten søk, til plan og kontroll
 - Begrunnelse: Vilkårene for Google-søk i Gemini forbyr mellomlagring og analyse av treffene, og det er dette programmet gjør

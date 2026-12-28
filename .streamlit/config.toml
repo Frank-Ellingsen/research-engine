@@ -1,0 +1,5 @@
+[server]
+address = "127.0.0.1"  # bare denne maskinen: kunnskapsbasen skal ikke være synlig på nettverket
+
+[browser]
+gatherUsageStats = false
