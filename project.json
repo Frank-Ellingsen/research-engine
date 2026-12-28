@@ -14,7 +14,7 @@
     "En rapport kan lagres i kunnskapsbasen fra appen og blir søkbar"
   ],
   "phase": "init",
-  "next_step": "Fullfør første indeksering, og lag deretter første rapport",
+  "next_step": "Sett TAVILY_API_KEY, og kontroller rapporter på to temaer til",
   "created": "2026-12-21",
   "updated": "2026-12-28",
   "gates": {},

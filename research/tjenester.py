@@ -56,9 +56,16 @@ def gemini(konfig: dict, ledetekst: str, maalt: dict):
     nokkel = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
     if not nokkel:
         raise Tjenestefeil("Gemini: GEMINI_API_KEY er ikke satt")
-    svar = _post("Gemini", GEMINI.format(konfig["modell"]), konfig["timeout"], headers={"x-goog-api-key": nokkel},
-                 json={"contents": [{"role": "user", "parts": [{"text": ledetekst}]}],
-                       "generationConfig": {"responseMimeType": "application/json"}})
+    modeller = [konfig["modell"], *(m for m in konfig["chatmodeller"] if m != konfig["modell"])]
+    for i, modell in enumerate(modeller, 1):
+        try:
+            svar = _post("Gemini", GEMINI.format(modell), konfig["timeout"], headers={"x-goog-api-key": nokkel},
+                         json={"contents": [{"role": "user", "parts": [{"text": ledetekst}]}],
+                               "generationConfig": {"responseMimeType": "application/json"}})
+            break
+        except Tjenestefeil:
+            if i == len(modeller):
+                raise
     bruk = svar.get("usageMetadata", {})
     maalt.update(tokens_inn=bruk.get("promptTokenCount"), tokens_ut=bruk.get("candidatesTokenCount"))
     try:

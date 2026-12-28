@@ -4,12 +4,12 @@
 Kildebelagte researchrapporter for Frank med én kommando, innenfor Claude Pro, gratisnivået til Gemini og lokal Ollama.
 
 ## Ferdig når
-- [ ] python -m research "tema" lager én Markdown-rapport der alle kildenumre finnes i kildelisten
+- [x] python -m research "tema" lager én Markdown-rapport der alle kildenumre finnes i kildelisten
 - [ ] En kjøring med Tavily bruker høyst ett Claude-kall, og stopper før det hvis en vinkel mangler kilder
 - [ ] Samme søk to ganger bruker mellomlageret og ikke Tavily
 - [ ] Rapporten er kontrollert mot kildene på tre ulike temaer
 - [ ] Appen svarer på spørsmål fra `local knowledge base` med fil og side
-- [ ] En rapport kan lagres i kunnskapsbasen fra appen og blir søkbar
+- [x] En rapport kan lagres i kunnskapsbasen fra appen og blir søkbar
 
 ## Input
 - Gemini API uten Google-søk (GEMINI_API_KEY) og Tavily (TAVILY_API_KEY), begge som miljøvariabler

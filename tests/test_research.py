@@ -148,3 +148,19 @@ def test_feil_viser_aldri_nokkelen(monkeypatch):
 @pytest.mark.parametrize("tekst", ['[{"a": 1}]', '```json\n[{"a": 1}]\n```', 'Her [er] svaret: [{"a": 1}]'])
 def test_les_json(tekst):
     assert tjenester.les_json(tekst) == [{"a": 1}]
+
+
+def test_gemini_bruker_reserven_naar_den_forste_er_opptatt(k, monkeypatch):
+    adresser = []
+
+    class Svar:
+        def __init__(self, status):
+            self.status_code, self.text = status, "opptatt"
+
+        def json(self):
+            return {"candidates": [{"content": {"parts": [{"text": '{"a": 1}'}]}}]}
+
+    monkeypatch.setenv("GEMINI_API_KEY", "x")
+    monkeypatch.setattr(requests, "post", lambda url, **kw: adresser.append(url) or Svar(503 if len(adresser) == 1 else 200))
+    assert tjenester.gemini(k["gemini"], "t", {}) == {"a": 1}
+    assert k["gemini"]["modell"] in adresser[0] and k["gemini"]["chatmodeller"][1] in adresser[1]
