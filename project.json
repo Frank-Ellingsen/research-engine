@@ -9,17 +9,23 @@
     "python -m research \"tema\" lager én Markdown-rapport der alle kildenumre finnes i kildelisten",
     "En kjøring med Tavily bruker høyst ett Claude-kall, og stopper før det hvis en vinkel mangler kilder",
     "Samme søk to ganger bruker mellomlageret og ikke Tavily",
-    "Rapporten er kontrollert mot kildene på tre ulike temaer"
+    "Rapporten er kontrollert mot kildene på tre ulike temaer",
+    "Appen svarer på spørsmål fra local knowledge base med fil og side",
+    "En rapport kan lagres i kunnskapsbasen fra appen og blir søkbar"
   ],
   "phase": "init",
-  "next_step": "Kjør python -m research --sjekk, og deretter første rapport",
+  "next_step": "Sett TAVILY_API_KEY, og kontroller rapporter på to temaer til",
   "created": "2026-12-21",
-  "updated": "2026-12-21",
+  "updated": "2026-12-28",
   "gates": {},
   "history": [
     {
       "date": "2026-12-21",
       "event": "Registrert i fase init"
+    },
+    {
+      "date": "2026-12-28",
+      "event": "Kunnskapsbase og Streamlit-app bygget"
     }
   ]
 }

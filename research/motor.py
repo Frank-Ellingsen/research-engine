@@ -11,7 +11,7 @@ from datetime import datetime
 from pathlib import Path
 from urllib.parse import urlsplit
 
-from . import tjenester
+from . import dokumenter, tjenester
 from .lager import Lager
 from .tjenester import Tjenestefeil
 
@@ -93,16 +93,16 @@ def _likhet(a: list[float], b: list[float]) -> float:
 
 
 def les_filer(mappe: Path, tegn: int) -> list[Kilde]:
-    """Deler .md- og .txt-filer i biter på hele avsnitt."""
+    """Deler egne filer i biter. En fil som ikke kan leses, hoppes over med en advarsel."""
     biter = []
-    for fil in sorted(f for f in mappe.rglob("*") if f.suffix.lower() in (".md", ".txt")):
-        bit = ""
-        for avsnitt in re.split(r"\n\s*\n", fil.read_text(encoding="utf-8", errors="replace")) + [None]:
-            if bit and (avsnitt is None or len(bit) + len(avsnitt) > tegn):
-                biter.append(Kilde("lokal", fil.name, str(fil.relative_to(mappe)), bit.strip()[:tegn]))
-                bit = ""
-            bit += (avsnitt or "") + "\n\n"
-    return [b for b in biter if b.utdrag]
+    for fil in dokumenter.finn(mappe):
+        sti = str(fil.relative_to(mappe))
+        try:
+            for side, tekst in dokumenter.les(fil):
+                biter += [Kilde("lokal", fil.name, sti + (f", s. {side}" if side else ""), b) for b in dokumenter.del_opp(tekst, tegn)]
+        except dokumenter.Lesefeil as e:
+            log.warning("Hopper over %s: %s", sti, e)
+    return biter
 
 
 def velg(k: dict, lager: Lager, tema: str, kilder: list[Kilde], lokale: list[Kilde]) -> list[Kilde]:
@@ -197,7 +197,7 @@ def kjor(k: dict, lager: Lager, tema: str, leverandor: str, ut: Path, mappe: Pat
     try:
         lokale = les_filer(mappe, k["utvalg"]["maks_tegn"]) if mappe else []
         if mappe and not lokale:
-            raise Stopp(f"Fant ingen .md- eller .txt-filer med tekst i {mappe}")
+            raise Stopp(f"Fant ingen PDF-, DOCX-, MD- eller TXT-filer med tekst i {mappe}")
         log.info("Planlegger søk")
         plan = planlegg(k, lager, tema)
         log.info("Søker med %s", leverandor)

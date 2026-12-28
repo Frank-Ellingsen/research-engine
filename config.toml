@@ -19,16 +19,26 @@ nesten_like = 0.95         # likhet over dette regnes som samme innhold
 
 [claude]
 modell = "sonnet"
+chatmodell = "haiku"       # raskere, til korte svar i chatten
 timeout = 900
 
 [gemini]                   # bare planlegging og kontroll, aldri Google-søk: vilkårene forbyr mellomlagring og analyse av treffene
 modell = "gemini-3.5-flash-lite"
+chatmodeller = ["gemini-3.5-flash-lite", "gemini-3.1-flash-lite"]  # den neste brukes når den forrige er opptatt
+chat_timeout = 12          # sekunder uten livstegn før neste modell prøves
 timeout = 120
 
 [ollama]
 url = "http://[::1]:11434" # to Ollama-servere lytter på porten, og bare denne har embeddingmodellen
 modell = "nomic-embed-text"
+chatmodell = "qwen3:1.7b"  # qwen3:4b tenker høyt uansett innstilling, og bruker minutter per svar på CPU
 timeout = 300
+
+[kunnskap]
+mappe = "local knowledge base"
+maks_tegn = 1000           # per bit. Endres den, må data/kunnskap.db slettes og bygges på nytt
+treff_lokal = 4            # utdrag til den lokale modellen. Flere gir lengre ventetid
+treff_sky = 10            # utdrag til Gemini og Claude
 
 # Spørsmålene her brukes når Gemini ikke kan lage egne.
 [vinkler.teknisk]
