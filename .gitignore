@@ -44,3 +44,6 @@ chroma*/
 ~$*
 Thumbs.db
 desktop.ini
+
+# Kunnskapsbasen: tredjepartsdokumenter og egne filer skal aldri i Git
+local knowledge base/
